@@ -1,0 +1,1360 @@
+---
+# try also 'default' to start simple
+theme: dracula
+# random image from a curated Unsplash collection by Anthony
+# like them? see https://unsplash.comections/94734566/slidev
+# background: https://cover.sli.dev
+# some information about your slides (markdown enabled)
+title: Backo Tutotechno
+subtitle: Backo Tutotechno
+author: Bertrand Wallrich
+# https://sli.dev/features/drawing
+drawings:
+  persist: false
+# slide transition: https://sli.dev/guide/animations.html#slide-transitions
+transition: slide-left
+# enable Comark Syntax: https://comark.dev/syntax/markdown
+comark: true
+# duration of the presentation
+duration: 35min
+layout: section
+---
+
+# Backo Tutotechno
+
+__Create your backoffice in few hours__
+
+[https://backo-stricto.github.io/tutotechno](https://backo-stricto.github.io/tutotechno)
+
+
+<footer>
+
+<div class="grid grid-cols-2 gap-10">
+
+<Transform :scale="0.2" origin="bottom center">
+
+![](/images/inr_logo_rouge.png)
+
+</Transform>
+
+<Transform :scale="0.2" origin="bottom center">
+  <div style="filter:invert(80%) saturate(1000%)">
+
+![](/images/backo.svg)
+
+</div>
+</Transform>
+
+</div>
+
+</footer>
+
+
+
+
+---
+layout: cover
+---
+
+
+## Plan
+
+
+<Toc text-sm minDepth="0" maxDepth="1" columns="2"/>
+
+
+
+---
+layout: two-cols
+---
+
+## Disclaimers 
+
+::left::
+
+
+
+<Transform :scale="0.8" origin="bottom center">
+
+![](/images/logo_bio_eurofeuille.png)
+
+</Transform>
+
+
+::right::
+
+* __This is code__, ...some python to write
+* __For developpers__, not  _idiot proof_ (A lot of callback/lambda. You can do what you want, including horrors), no __limitations__
+* __Full documented__, but need to be improved (a lot of stuff linked together)
+* __Choices__
+  * language = python
+  * reduced list of deps : flask, json, API restfull, JWT
+  * __MIT Licence__
+
+
+
+---
+layout: section
+---
+
+# Installation
+
+---
+layout: two-cols-header
+zoom: 0.8
+---
+
+## Installation
+
+Install `backo`, `documento` and build your first backend.
+
+::left::
+
+### Install `backo`
+
+
+::code-group
+
+```bash [linux]
+mkdir my_app
+cd my_app
+python3 -m venv .venv
+source .venv/bin/activate
+
+# With files and Sqlite3
+pip install backo
+```
+
+```powershell [windows]
+mkdir my_app
+cd my_app
+python -m venv venv_dir
+venv_dir\Scripts\activate
+
+# With files and Sqlite3
+pip install backo
+```
+
+::
+
+::right::
+
+### Install `documento`
+
+[documento](https://github.com/backo-stricto/documento) display an OpenAPI documentation from a backend powered by backo. It can be powered by either Swagger UI, Scalar, ReDoc or RapiDoc.
+
+```bash
+pip install documento
+```
+
+---
+layout: two-cols-header
+zoom: 0.8
+---
+
+## backo_init
+
+`backo_init` build the first backoffice. It provides all python scripts. 
+
+::left::
+
+Run 
+
+```bash
+backo_init
+```
+
+And answers questions...
+
+Then run 
+
+```bash
+python main.py
+```
+will provide a http server at `http://localhost:5000/<app_name>`
+
+::right::
+
+In another windows, run 
+
+```bash
+documento http://localhost:5000/<app_name>
+```
+
+documento will build another web server with the documentation for all API routes.
+
+![](/images/documento.png)
+
+
+
+---
+zoom: 0.8
+---
+
+## CRUD in RESTful Routes 
+
+**CRUD** is an acronym that represents the four fundamental operations used to manipulate data in an application.
+
+| Acronym | Meaning | Description |
+|---|---|---|
+| C | Create | Create new data |
+| R | Read | Retrieve existing data |
+| U | Update | Modify existing data |
+| D | Delete | Remove existing data |
+
+In a RESTful API, these operations are generally associated with different HTTP methods.
+
+
+---
+zoom: 0.8
+---
+
+## Mapping CRUD to HTTP Methods
+
+A RESTful API organizes its routes around **resources**. A resource can be a user, a product, an article, or an order.
+
+Let's use the `users` resource as an example.
+
+| CRUD Operation | HTTP Method | Route | Description |
+|---|---|---|---|
+| Create | `POST` | `/users` | Create a user |
+| Read | `GET` | `/users` | Retrieve all users |
+| Read | `GET` | `/users/<_id>` | Retrieve a specific user |
+| Update | `PUT` | `/users/<_id>` | Replace a user |
+| Update | `PATCH` | `/users/<_id>` | Partially update a user |
+| Delete | `DELETE` | `/users/<_id>` | Delete a user |
+
+The `<_id>` parameter represents the unique identifier of a resource.
+
+
+---
+layout: two-cols
+zoom: 0.8
+---
+
+## CRUD Operations
+
+### Create — Create a Resource
+
+::left::
+
+The `POST` method is used to create a new resource by sending data to the server.
+
+**HTTP request:**
+
+```http
+POST /users
+Content-Type: application/json
+```
+
+**Request body:**
+
+```json
+{
+  "name": "Alice",
+  "email": "alice@example.com"
+}
+```
+
+::right::
+
+**Server response — `201 Created`:**
+
+```json
+{
+  "id": 1,
+  "name": "Alice",
+  "email": "alice@example.com"
+}
+```
+
+---
+layout: two-cols
+zoom: 0.8
+---
+
+### Read — Retrieve a Resource
+
+The `GET` method is used to retrieve data without modifying it.
+
+::left::
+
+#### Retrieve all resources
+
+```http
+GET /users
+```
+
+**Server response — `200 OK`:**
+
+```json
+[
+  {
+    "id": 1,
+    "name": "Alice"
+  },
+  {
+    "id": 2,
+    "name": "Bob"
+  }
+]
+```
+::right::
+
+#### Retrieve a specific resource
+
+```http
+GET /users/1
+```
+
+**Server response — `200 OK`:**
+
+```json
+{
+  "id": 1,
+  "name": "Alice",
+  "email": "alice@example.com"
+}
+```
+
+If the user does not exist, the server may return a `404 Not Found` status code.
+
+
+---
+layout: two-cols
+zoom: 0.8
+---
+
+### Update — Update a Resource
+
+::left::
+
+Two HTTP methods can be used to update a resource: `PUT` and `PATCH`.
+
+#### PUT — Full Replacement
+
+The `PUT` method is used to replace the representation of a resource.
+
+```http
+PUT /users/1
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Alice Dupont",
+  "email": "alice.dupont@example.com"
+}
+```
+
+::right::
+
+#### PATCH — Partial Update
+
+The `PATCH` method is used to modify only specific parts of a resource.
+
+```http
+PATCH /users/1
+Content-Type: application/json
+```
+
+```json
+{
+  "name": "Alice Dupont"
+}
+```
+
+In this example, only the user's name is updated.
+
+The server may return a `200 OK` or `204 No Content` status code.
+
+
+
+---
+layout: two-cols
+zoom: 0.7
+---
+
+::left::
+
+### Delete — Delete a Resource
+
+The `DELETE` method is used to remove a specific resource.
+
+```http
+DELETE /users/1
+```
+
+The server may return a `204 No Content` status code to indicate that the resource has been successfully deleted without returning a response body.
+
+::right::
+
+### HTTP Status Codes
+
+HTTP status codes allow the server to communicate the result of a request.
+
+| Status Code | Meaning | Usage |
+|---|---|---|
+| `200` | OK | Successful request |
+| `201` | Created | Resource successfully created |
+| `204` | No Content | Successful request without a response body |
+| `400` | Bad Request | Invalid request |
+| `401` | Unauthorized | Missing or invalid authentication |
+| `403` | Forbidden | Access denied |
+| `404` | Not Found | Resource not found |
+| `409` | Conflict | Conflict with the current state of the resource |
+| `422` | Unprocessable Content | Request content cannot be processed |
+| `500` | Internal Server Error | Unexpected server error |
+
+
+---
+layout: two-cols
+zoom: 0.7
+---
+
+::left::
+
+## Use Query Parameters
+
+Query parameters can be used to filter, sort, or paginate results.
+
+```http
+GET /users?role=admin
+GET /users?sort=name
+GET /users?page=2&limit=10
+```
+
+::right::
+
+## Overview Diagram
+
+```mermaid
+flowchart TD
+    A[Client] -->|HTTP Request| B[REST API]
+    B --> C{CRUD Operation}
+    C -->|POST| D[Create]
+    C -->|GET| E[Read]
+    C -->|PUT / PATCH| F[Update]
+    C -->|DELETE| G[Delete]
+```
+
+
+---
+zoom: 0.8
+---
+
+## Using `curl`
+
+(or your browser with any json formatter extention for all **GET** routes)
+
+ * Select in <collection_name>
+ ```bash
+ curl -X GET http://127.0.0.1:5000/<app_name>/<collection_name>'
+```
+ * Create in <collection_name>
+ ```bash
+ curl -H "Content-Type: application/json" -X POST http://127.0.0.1:5000/<app_name>/<collection_name> -d \' <data> \''
+```
+* Delete in <collection_name>
+ ```bash
+ curl -X DELETE http://127.0.0.1:5000/<app_name>/<collection_name>/<_id>'
+```
+* Update in <collection_name>
+```bash
+ curl -H "Content-Type: application/json" -X PUT http://127.0.0.1:5000/<app_name>/<collection_name>/<_id> -d \' <data> \''
+```
+
+
+---
+layout: section
+---
+
+# Architecture
+
+---
+---
+
+## Global view
+
+<v-switch>
+<template #1>
+
+### A single application
+
+```mermaid
+---
+config:
+  look: handDrawn
+  theme: dark
+---
+flowchart LR
+    subgraph application
+        flask@{ shape: div-rect, label: "flask" }
+        subgraph backo
+            backoffice@{ shape: div-rect, label: "backoffice" }
+            coll1[collection 1]
+            coll2[collection 2]
+            coll3[collection 3]
+            DBHandler1[ DBHandler ]
+            DBHandler2[ DBHandler ]
+            DBHandler3[ DBHandler ]
+        end
+        DB1[(Database)]
+    end
+    client1[ client ] -. GET\nPOST\nPATCH\nDELETE .-> flask
+    client2[ client ] -. GET\nPOST\nPATCH\nDELETE .-> flask
+    flask <==> backoffice
+    backoffice <==>|"get_by_id()\ncreate()\nselect()\nupdate()"| coll1
+    backoffice <==> coll2
+    backoffice <==> coll3
+    coll1 <==>|"get()\ncreate()\nselect()\nsave()"| DBHandler1
+    DBHandler1 <-->|"SELECT * FROM WHERE"| DB1
+    coll2 <==> DBHandler2
+    DBHandler2 <--> DB1
+    coll3 <==> DBHandler3
+    DBHandler3 <--> DB1
+```
+</template>
+<template #2>
+
+### Integration
+
+```mermaid
+---
+config:
+  look: handDrawn
+  theme: dark
+---
+flowchart LR
+    subgraph application
+        flask@{ shape: div-rect, label: "flask" }
+        subgraph backo
+            backoffice@{ shape: div-rect, label: "backoffice" }
+            coll1[collection 1]
+            coll2[collection 2]
+            coll3[collection 3]
+            DBHandler1[ DBHandler ]
+            DBHandler2[ DBHandler ]
+            DBHandler3( DBRestFull )
+        end
+        DB1[(Database 1)]
+    end
+    client1[ client ] -. GET\nPOST\nPATCH\nDELETE .-> flask
+    client2[ client ] -. GET\nPOST\nPATCH\nDELETE .-> flask
+    flask <==> backoffice
+    backoffice <==>|"get_by_id()\ncreate()\nselect()\nupdate()"| coll1
+    backoffice <==> coll2
+    backoffice <==> coll3
+    coll1 <==>|"get()\ncreate()\nselect()\nsave()"| DBHandler1
+    DBHandler1 <-->|"SELECT * FROM WHERE"| DB1
+    coll2 <==> DBHandler2
+    DBHandler2 <-->|"coll.find().sort()"| DB2[(Database 2)]
+    coll3 <==> DBHandler3
+    DBHandler3 <-..->|GET\nPOST\nPATCH\nDELETE| DB3[external API]
+
+```
+</template>
+
+</v-switch>
+
+---
+---
+
+## Main objects
+
+
+<div class="h-full flex items-center justify-center">
+
+```mermaid {scale: 0.5}
+---
+config:
+  look: handDrawn
+  theme: dark
+---
+classDiagram
+    direction LR
+    Backoffice "0" --> "1+" Collection
+    Collection "1" -- "1" Item
+    Collection "1" -- "1" DBConnector
+    Collection "0" --> "0+" Selection
+    Collection "0" --> "0+" Action
+    class DBConnector{
+        get_by_id()
+        select()
+        save()
+        create()
+    }
+    class Item{
+        +String/Int/Dict/List...
+        create()
+        delete()
+        load()
+        save()
+    }
+    class Collection{
+        name
+        Item
+        DBConnector
+        register_selection()
+        register_action()
+        select()
+        select_one()
+    }
+    class Action{
+        name
+        +String/Int/Dict/List...
+        go()
+    }
+    class Backoffice{
+        name
+        register_collection()
+        build_route()
+    }
+    class Selection{
+        name
+        +fields
+        +filter
+    }
+    class current_user{
+        _id
+        login
+        ...
+        has_role()
+    }
+```
+
+</div>
+
+---
+layout: section
+---
+
+# Refs and RefsList
+
+Add `Refs` and `RefsList` to your _Item_.
+---
+layout: two-cols-header
+zoom: 0.8
+---
+
+
+
+## References (1/3)
+
+* link between objets (colletions)
+* <span v-mark.circle.red=2>keep the database consistency</span>
+
+<kbd>Ref</kbd> and <kbd>RefsList</kbd>
+
+::left::
+
+```mermaid
+erDiagram
+    direction LR
+    classDef className fill:#f9f,stroke:#333,stroke-width:4px
+    Users |o--o{ Addresses : live
+    Users {
+        String name
+        String surname
+        Bool male
+    }
+    Addresses {
+        String name
+        String address
+    }
+```
+
+<div v-click>
+
+```mermaid
+erDiagram
+    direction LR
+    classDef className fill:#f9f,stroke:#333,stroke-width:4px
+    Users |o--o{ Addresses : live
+    Users {
+        String name
+        String surname
+        Bool male
+        Ref addr "link one-to-many to Addresses"
+    }
+    Addresses {
+        String name
+        String address
+        Refs users "link many-to-one to Users"
+    }
+```
+
+</div>
+
+::right::
+
+
+```python {hide|all|2,16|3-11,17-24|12,25|7-9,21-23|all}
+my_backoffice.register_collection(
+    "users",
+    Item(
+        {
+            "name": String(),
+            "surname": String(),
+            "addr": Ref(
+              coll="addrs", field="$.users", required=True
+            ),
+            "male": Bool(default=True),
+        }),
+    yml_users
+)
+
+my_backoffice.register_collection(
+    "addrs",
+    Item(
+        {
+            "name": String(),
+            "address": String(),
+            "users": RefsList(
+                coll="users", field="$.addr"
+            ),
+        }),
+    yml_addr,
+    )
+```
+
+
+
+---
+layout: two-cols-header
+---
+
+## References (2/3) - database consistency
+
+::left::
+
+<Transform :scale="0.9">
+
+```python {2,7-9,16,20-22}
+my_backoffice.register_collection(
+    "users",
+    Item(
+        {
+            "name": String(),
+            "surname": String(),
+            "addr": Ref(
+              coll="addrs", field="$.users", required=True
+            ),
+            "male": Bool(default=True),
+        }),
+    yml_users
+)
+my_backoffice.register_collection(
+    "addrs",
+    Item(
+        {
+            "name": String(),
+            "address": String(),
+            "users": RefsList(
+                coll="users", field="$.addr"
+            ),
+        }),
+    yml_addr,
+    )
+```
+
+</Transform>
+
+::right::
+
+
+<Transform :scale="0.9">
+
+```python {hide|all}
+# Create addr
+moon = my_backoffice.addrs.create({"name": "moon", 
+            "address": "far", "users": [] })
+mars = my_backoffice.addrs.create({"name": "mars", 
+            "address": "very far", "users": [] })
+# Create users
+neil = my_backoffice.users.create({"name": "amstrong", 
+            "addr": moon._id})
+matt = my_backoffice.users.create({"name": "damon", 
+            "addr": mars._id})
+
+moon.reload()
+mars.reload()
+len(moon.users) # -> 1
+moon.delete()  # raise Error (not empty) !
+
+# matt goes back to moon
+matt.addr = moon._id
+matt.save()
+
+moon.reload()
+mars.reload()
+
+len(moon.users) # -> 2
+len(mars.users) # -> 0
+
+mars.delete()  # Ok (sorry Elon)
+
+```
+
+</Transform>
+
+
+---
+layout: two-cols-header
+---
+
+## References (3/3) - options
+
+::left::
+
+### Main
+
+| Item A | Item B | description |
+| -- | -- | -- |
+| <kbd>Ref</kbd> | <kbd>Ref</kbd> | 0 or one to one |
+| <kbd>Ref</kbd> | <kbd>RefsList</kbd> | 0 or one to many |
+| <kbd>Ref(require=True)</kbd> | <kbd>RefsList</kbd> | One to many |
+| <kbd>RefsList</kbd> | <kbd>RefsList</kbd> | Many to many |
+
+
+::right::
+
+<div v-click>
+
+
+### RefsList
+
+<Transform :scale="0.9">
+
+
+* <kbd>ofs=</kbd> On Fill Strategy : fill the value ?
+  * ```FillStrategy.FILL``` (by default) fill it
+  * ```FillStrategy.NOT_FILL``` just keep ref
+
+* <kbd>ods=</kbd> On Delete Strategy : what append when delete this item ?
+  * ```DeleteStrategy.MUST_BE_EMPTY``` (by default) drop only if empty
+  * ```DeleteStrategy.DELETE_REFERENCED_ITEMS``` drop all 
+  * ```DeleteStrategy.UNLINK_REFERENCED_ITEMS``` references are lost
+
+
+</Transform>
+
+</div>
+
+---
+layout: section
+---
+
+# Add Constraints and exists
+
+Add `constraints`, `required` and `exists` to yours _Items_.
+
+
+---
+zoom: 0.8
+---
+
+## Constraint 
+
+
+```python
+# example
+from backo import Item, Int
+
+
+def check_pair(_o, value, _old_value): 
+    """
+    return true if pair
+
+    o: the root object
+    value: the value of this object
+    _old_value : the previous value
+    """
+    return not value % 2
+
+a=Item({
+    "b" : Int( default = 0, constraint=check_pair ),        # check before setting
+    "d" : Int( constraint=lambda value, o : not value % 2 ), # same as above, with a lambda
+    "c" : Int( constraints=[ check_pair ] ),                # A list of constraints
+})
+
+a.b = 2 # OK
+a.c = 3 # -> raise an error
+```
+
+
+
+---
+zoom: 0.7
+---
+
+## Exists 
+
+This is a kind of _conditional field_, depending on the value of another field.
+
+example :
+
+```python
+# example
+from backo import Dict, Int, String
+
+def check_if_female(value, o):
+    """
+    return true if Female
+    """
+    if o.gender == "Male":
+        return False
+    return True
+
+cat=Dict({
+    "name" : String(),
+    "gender" : String( default = 'Male', in=[ 'Male', 'Female' ]),
+    "female_infos" : Dict(
+        {
+        "number_of_litter" : Int(default=0, required=True)
+        # ... some other attributes
+
+    }, exists=check_if_female )
+})
+
+cat.set({ "name" : "Felix", "gender" : "Male" }
+cat.female_infos   # -> None
+cat.female_infos.number_of_litter = 2 # -> Raise an Error, This field doesnt exists
+
+cat.gender = "Female"
+cat.female_infos.number_of_litter = 2 # -> Ok
+cat.female_infos # -> { "number_of_litter" : 2 }
+```
+
+---
+layout: section
+---
+
+# Set and events
+
+Add `set` and `on` to yours _Items_.
+
+---
+---
+
+## Set (aka `computed fields`)
+
+
+```python
+from backo import Item, String, Float, Int
+
+product = Item({
+    "name": String(),
+    "price": Float(default=0.0),
+    "quantity": Int(default=0),
+    "total": Float(
+        default=0.0,
+        set=lambda o: o.price * o.quantity
+    )
+})
+
+product.price = 25.0
+product.quantity = 4
+
+print(product.total)  # 100.0
+
+product.quantity = 8
+
+print(product.total)  # 200.0
+```
+
+
+---
+---
+
+
+## Lifecycle Events
+
+Backo automatically triggers events during the lifecycle of an `Item`.
+
+| Event | Trigger |
+|---|---|
+| `created` | After object creation |
+| `loaded` | After loading an object |
+| `before_save` | Before saving an object |
+| `saved` | After saving an object |
+| `before_delete` | Before deleting an object |
+| `change` | When an object's value changes (inherited from Stricto) |
+
+
+---
+---
+## Example: Order Lifecycle
+
+```python
+from backo import Item, String, Float
+
+def log_event(event_name, root, me, **kwargs):
+    print(f"Order {root.reference}: {event_name}")
+
+order = Item({
+    "reference": String(required=True),
+    "amount": Float(min=0),
+    "status": String(default="pending")
+}, on=[
+    ("created", log_event),
+    ("saved", log_event),
+    ("before_delete", log_event)
+])
+```
+
+---
+layout: section
+---
+
+# Authentication and rights
+
+Add a fake _authentication_ and set `rights`.
+
+---
+layout: two-cols-header
+---
+
+## How authentication work ?
+
+::left::
+
+1. Authentication (login/password or whatever) must be coded.
+1. If auth is OK, a [JSON Web Token](https://en.wikipedia.org/wiki/JSON_Web_Token) must be set.
+1. _On each route_, the token must be verified, and `current_user` must be set.
+
+
+```mermaid
+flowchart LR
+    login[ /login ]
+    route[At each route]
+    setjwt[ set jwt ]
+    decjwt[ decode jwt ]
+    set[ current_user.set ]
+    logout[ /logout ]
+    dropjwt[drop jwt]
+
+    login --> setjwt
+    route --> decjwt
+    decjwt --> set
+    logout --> dropjwt
+
+```
+::right::
+
+::code-group
+
+```python [main]
+@flask.route("/login", methods=["POST"])
+def log_in():
+    """check the login"""
+    # Do the login or drop if wrong /login/password 
+    login = request.json["login"]
+    password = request.json["password"]
+
+    # Set the token
+    token = jwt.encode(
+        {
+            "exp": datetime.now(timezone.utc) 
+                    + timedelta(hours=1),
+            "user": {
+                "_id": user._id.get_value(),
+                "login": user.login.get_value(),
+                "roles": user.roles.get_value(),
+            },
+        },
+        "myappsecretkey", algorithm="HS256",
+    )
+    response = make_response(json.dumps({"login": "ok"}))
+    response.set_cookie("jwt_token", token)
+    return response
+
+```
+
+```python [check]
+def check_user_token() -> None | Response:
+    """
+    Decode the jwt token and set current_user.
+    """
+    token = request.cookies.get("jwt_token")
+    if not token:
+        return jsonify({"message": "Token missing!"}), 401
+    try:
+        data = jwt.decode(
+                 token, "myappsecretkey", 
+                 algorithms=["HS256"]
+               )
+    except:  # pylint: disable=bare-except
+        return jsonify({"message": "Token invalid!"}), 401
+    
+    # Set current_user with { "_id" : ... , "roles" : [] }
+    current_user.set(data["user"])
+    return None
+
+# Adding routes with authentication
+my_backoffice.build_routes(flask, "", check_user_token)
+
+```
+
+```python [use]
+from backo import Item, String, Float, current_user
+
+def is_owner_or_hr(right_name, o):
+    return (
+        current_user._id == o.user_id
+        or current_user.has_role("HR")
+    )
+
+def can_modify_salary(right_name, o):
+    return (
+        current_user.has_role("HR")
+    )
+
+employee = Item({
+    "email": String(
+        can_read=is_owner_or_hr,
+        can_modify=is_owner_or_hr
+    ),
+    "salary": Float(
+        min=0,
+        can_read=is_owner_or_hr,
+        can_modify=can_modify_salary
+    ),
+})
+```
+
+```python [logout]
+@flask.route("/logout")
+def logout():
+    """The logout
+    clear the jwt in cookie
+    """
+    current_user.logout()
+    response = make_response(json.dumps({"logout": True}))
+    response.delete_cookie("jwt_token")
+    return response
+
+```
+::
+
+
+
+
+---
+layout: section
+---
+
+# Selection
+
+__Similar to vues__
+
+Define a `Selection` and use it.
+
+
+---
+zoom: 0.8
+layout: two-cols-header
+---
+
+## SFilter
+
+::left::
+
+### Usage with selectors
+
+* `$` = root
+* `@` = current element inside a nested filter
+* `$.address.city` = nested field
+* `$.tags[0]` = index
+* `$.tags[0:2]` = slice
+
+Backo exposes `select()` and `multi_select()` on structured objects. 
+
+### Examples
+
+```python
+from stricto import SFilter, Operator
+
+f = SFilter('$.price', Operator.LTE, 50)
+f.check(item)
+books.select(f)
+books.select_one(f)
+```
+
+Or more complex
+
+```python
+available = SFilter(None, Operator.AND, [
+    SFilter('$.stock', Operator.GT, 0),
+    SFilter('$.authors', Operator.CONTAINS,
+            SFilter('@.country', Operator.EQ, 'FR')),
+])
+```
+
+
+
+::right::
+
+| Operator | Example arguments to `SFilter` |
+|---|---|
+| `EQ` | `'$.status', Operator.EQ, 'active'` |
+| `NE` | `'$.status', Operator.NE, 'closed'` |
+| `LT` | `'$.price', Operator.LT, 50` |
+| `LTE` | `'$.price', Operator.LTE, 50` |
+| `GT` | `'$.price', Operator.GT, 10` |
+| `GTE` | `'$.price', Operator.GTE, 10` |
+| `REG` | `'$.name', Operator.REG, r'^A'` |
+| `AND` | `None, Operator.AND, [f1, f2]` |
+| `OR` | `None, Operator.OR, [f1, f2]` |
+| `NOT` | `None, Operator.NOT, f1` |
+| `CONTAINS` | `'$.tags', Operator.CONTAINS, SFilter('@', Operator.EQ, 'new')` |
+
+---
+zoom: 0.8
+---
+
+## Selections 1/2
+
+Do some _filtered tables_. <kbd>selection</kbd> = `array of path` + `a filter` + `a sort`
+
+* <kbd>can_read</kbd> who can execute the selection ?
+
+```python
+# list of borrowed books
+borrowed_book_select = Selection( [ "$.title", "$.borrow.user.login" ], 
+    filter=SFilter( '$.borrowed', Operator.EQ, True ), # or filter=function()
+    sort=[ "-$.borrow.date", "$.title" ],
+    # can_read=function()
+    )
+books.register_selection("borrowed_books", borrowed_book_select)
+```
+
+| Method | Route | Description |
+| -- | -- | -- |
+| <kbd>GET</kbd> | \<my-app-name\>/\<collection name\>/_selections/\<selection_name\> | do the selection  |
+| <kbd>GET</kbd> | \<my-app-name\>/\<collection name\>/_selections/\<selection_name\>_total | get the total  |
+| <kbd>POST</kbd> | \<my-app-name\>/\<collection name\>/_selections/\<selection_name\> | do the selection with complex filter  |
+| <kbd>POST</kbd> | \<my-app-name\>/\<collection name\>/_selections/\<selection_name\>_total | get the total for selection with complex filter  |
+
+
+
+---
+zoom: 0.9
+---
+
+## Selections 2/2
+
+
+* the related *api route*
+
+
+```bash
+curl -X GET 'http://localhost/media_library/books/_selections/borrowed_books?_skip=10&_page=10' 
+  '{"result": [
+     ["666", "Parler couramment lorem ipsum", "Wallrich"], 
+     ["1213", "Martine chez Epstein", "L..g"]
+    ],
+    "_skip": 10, "_page": 10}'
+# Total
+curl -X GET 'http://localhost/media_library/books/_selections/borrowed_books?_total=1'
+'{ "total" : 12 }'
+curl -X GET 'http://localhost/media_library/books/_selections/borrowed_books_total'
+'{ "total" : 12 }'
+```
+
+with filter on the Selection
+
+```bash
+# All borrowed books with title containing "lorem"
+curl -X GET 'http://localhost/media_library/books/_selections/borrowed_books?title.$reg=lorem'
+  '{"result": [
+     ["666", "Parler couramment lorem ipsum", "Wallrich"], 
+    ],
+    "_skip": 0, "_page": 0}'
+# Total
+curl -X GET 'http://localhost/media_library/books/_selections/borrowed_books?title.$reg=lorem&_total=1'
+'{ "total" : 1 }'
+```
+
+---
+layout: section
+---
+
+# Actions
+
+Define an `Action` and use it.
+
+
+---
+layout: section
+---
+
+# DBHandlers
+
+How backo store datas. A way to integrate other databases.
+
+---
+layout: section
+---
+
+# Migration
+
+A tool for _migrating datas_.
+
+---
+layout: section
+---
+
+# Logs
+
+Let's have a look at the _logging system_.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---
+layout: section
+---
+
+# Learn More
+
+
+| | |
+| -- | -- |
+| source | [https://github.com/backo-stricto/backo](https://github.com/backo-stricto/backo) |
+| documentation | [https://backo.readthedocs.io/](https://backo.readthedocs.io/) |
+| examples | [https://github.com/backo-stricto/backo/tree/main/examples](https://github.com/backo-stricto/backo/tree/main/examples) |
+
+
+```bash
+pip install backo
+```
+
+<div class="grid grid-cols-2 gap-1">
+
+<Transform :scale="0.2" origin="bottom center">
+
+![](/images/inr_logo_rouge.png)
+
+</Transform>
+
+<Transform :scale="0.2" origin="bottom center">
+  <div style="filter:invert(80%) saturate(1000%)">
+
+![](/images/backo.svg)
+
+</div>
+</Transform>
+
+</div>
+
