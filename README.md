@@ -1,4 +1,4 @@
-# diapo
+# tutotechno
 
 [slidev tutotechno for backo stricto](https://backo-stricto.github.io/tutotechno/)
 

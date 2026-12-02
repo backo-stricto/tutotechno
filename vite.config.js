@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/diapo/',
+  base: '/tutotechno/',
   build: {
     cssMinify: 'esbuild',
   },
