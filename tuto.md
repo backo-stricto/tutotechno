@@ -575,10 +575,10 @@ classDiagram
     direction LR
     Backoffice "0" --> "1+" Collection
     Collection "1" -- "1" Item
-    Collection "1" -- "1" DBConnector
+    Collection "1" -- "1" DBHandler
     Collection "0" --> "0+" Selection
     Collection "0" --> "0+" Action
-    class DBConnector{
+    class DBHandler{
         get_by_id()
         select()
         save()
@@ -594,7 +594,7 @@ classDiagram
     class Collection{
         name
         Item
-        DBConnector
+        DBHandler
         register_selection()
         register_action()
         select()
@@ -1286,12 +1286,280 @@ Define an `Action` and use it.
 
 
 ---
+---
+
+## Actions (1/2)
+More than just CRUD on an Item
+
+<kbd>Action</kbd> = `Callable` + `parameters` + `rights` + `Item`
+
+::code-group
+
+```python [main] {all|10-16,18|11|13-14|12,1-6}
+def borrow(action: Action, book: Item) -> None:
+    """borrow the book"""
+    book.borrow.user = action.user_id
+    book.borrow.date = datetime.now().replace(microsecond=0)
+    book.borrow.return_date = action.return_date
+    book.save()
+
+#
+# Definition of the action
+borrow_action = Action(
+    {"user_id": String(require=True), "return_date": Datetime(require=True)},
+    borrow,
+    can_execute=can_borrow,
+    exists=borrow_able,
+)
+
+# Add the action to the book collection
+books.register_action("borrow", borrow_action)
+```
+
+```python [rights]
+def can_borrow(right_name: str, book: Item) -> bool:
+    if current_user.has_role("EMPLOYEE"):
+        return True
+    return False
+
+
+def borrow_able(right_name: str, book: Item) -> bool:
+    return not book.borrowed
+```
+
+
+---
+---
+
+## Actions (2/2)
+
+### Rights
+  * <kbd>exists</kbd> This actions means something ?
+  * <kbd>can_execute</kbd> Does ```current_user``` can execute it ?
+
+
+
+### Call
+
+```bash
+curl -X POST 'http://localhost/media_library/books/_actions/borrow/666'  -d \
+  '{ "user_id" : "1234" "return_date" : "2026-03-17T17:17:33.671533" }'
+```
+
+| Method | Route | Description |
+| -- | -- | -- |
+| <kbd>POST</kbd> | \<my-app-name\>/\<collection name\>/_actions/\<action_name\>/\<_id\> | call action  |
+
+
+
+---
 layout: section
 ---
 
 # DBHandlers
 
 How backo store datas. A way to integrate other databases.
+
+
+---
+layout: two-cols-header
+---
+
+## DBHandlers (1/3)
+
+::left::
+
+### Related to a collection, *CRUD* Items
+
+```python
+from backo import DBMongoConnector, DBYmlConnector
+
+# yaml collection
+users_connector = DBYmlConnector(path="/tmp")
+users_connector.yml_users.generate_id = \
+      lambda o: f"User_{o.name}_{o.surname}"
+
+# mongo collection
+books_connector = DBMongoConnector(
+    connection_string= \
+      "mongodb://localhost:27017/media_library", 
+    collection="Books"
+)
+
+```
+
+* rights
+  * read-only
+  * read-write
+* **Ref and RefsList over collections**
+
+::right::
+
+### Connecting rest of the world
+<v-switch>
+<template #1>
+
+* Available connectors
+    <Transform :scale="0.7">
+
+    | DBHandler | description |
+    | :-- | -- |
+    | DBMongoConnector | Connect to a Mongo |
+    | DBYmlConnector | Connect to a Yml file |
+    | DBSqlite3Connector | Connect to a Sqlite2 DB |
+    | DBPostgresConnector | Connect to a Posrgres DB |
+    | DBYmlDirConnector | Connect to a list of Yml file |
+    | DBRestFullConnector | Connect to another Restfull API |
+    </Transform>
+
+
+
+* <span v-mark.red=2>The way to manage integration</span>
+* You can write your own
+</template>
+
+<template #2>
+
+A <kbd>DBHandler</kbd> must implement thoses methods :
+
+<Transform :scale="0.7">
+
+| Method | description |
+| -- | -- |
+| <kbd>create()</kbd> | Create an object and get back its ```_id```  |
+| <kbd>drop()</kbd> | drop the entire collection |
+| <kbd>get_by_id()</kbd> | read by ```_id``` |
+| <kbd>delete_by_id()</kbd> | delete by ```_id```  |
+| <kbd>save()</kbd> | save an existing object |
+| <kbd>select()</kbd> | select objects |
+| <kbd>generate_id()</kbd> | compute an uniq ```_id```  |
+| <kbd>check_structure()</kbd> | check or modify the structure according to the model  |
+
+</Transform>
+
+</template>
+</v-switch>
+
+
+
+---
+layout: two-cols-header
+zoom: 0.7
+---
+
+## DBHandler (2/3)
+
+### select and filtering
+
+::left::
+
+```mermaid
+sequenceDiagram
+    Flask->>Backo: select -> query(...)
+    Backo->>DBHandler: query -> SFilter(...)
+    DBHandler-->>DBHandler: Transform SFilter -> DBFilter
+    DBHandler->>DB: DBfilter
+    DB->>DBHandler: [ dict ]
+    DBHandler-->>Backo: SResponse( [ dict ] ... )
+    Backo->>Backo: post Filtering
+    Backo->>Flask: [ Item ] ...
+```
+
+::right::
+
+* Transform SFilter into DBFilter
+* Apply <kbd>Transformer(s)</kbd>
+* Return a `SResponse` :
+  * `sorted` is the sort done by the DB ?
+    * _outside_ the scope of the DB (following a `Ref`)
+  * `more_than_filter` is the filter totaly apply ?
+    * Filter not understandable by the DBHandler (Yml file, ...)
+    * Some filter operators not implemented in the DBHandler (list operators like `CONTAINS`, `SIZE` ... )
+    * _outside_ the scope of the DB (following a `Ref`)
+  
+```python
+# $.borrow.user is a Ref to the collection users
+mySQLHandler.select(SFilter( None, Operator.AND, 
+[ SFilter( "$.borrow.user.surname", Operator.EQ, "Bertrand", 
+  SFilter( "$.title", Operator.REG, r"Martine.*" ) 
+]))
+
+```
+Will return a `more_than_filter = True` and only an extraction from the DB with selection on `$.title`. backo will do the post filtering for the `$.borrow.user.surname`
+
+
+
+---
+layout: two-cols-header
+zoom: 0.7
+---
+
+## DBHandler (3/3)
+
+### pragma, structure and Transformers
+
+::left::
+
+#### DB structure alteration
+
+<div v-click>
+
+in some DB (relational), The DB structure must match the _backo model_.
+
+```python
+from backo.db import DBSqlite3Connector
+
+mySQLHandler = DBSqlite3Connector( 'my_db_file.db', "books" )
+# The backo model is given to the DBHandler when you define
+# The DB connector in the collection
+# Check the structure
+is_ok, table_alteration_message = mySQLHandler.check_structure()
+if is_ok is False:
+    print('Hey, you must alter table(s) by doing something like :'
+    print(table_alteration_message)
+
+# Or apply automatically alterations (dangerous)
+mySQLHandler.check_structure(True)
+
+```
+</div>
+
+::right::
+
+#### Transformers
+
+<div v-click>
+
+Transformers a used to :
+* adapt an existing `DBHandler` to an existind DB.
+  * Remove / rename fields
+* transform *types* depending on the DB (ex : the storage of datetime differs)
+
+```python
+from backo.db import RenameTransformer, IgnoreTransformer
+from backo.db import DBSqlite3Connector
+
+mySQLHandler = DBSqlite3Connector( 'my_db_file.db', "books" )
+# Store backo $.extend.summary into the DB "resume" field.
+mySQLHandler.register_transformer(RenameTransformer(["extend", "summary"], ["resume"]))
+# ignore simply "isbn_13" from the DB 
+mySQLHandler.register_transformer(IgnoreTransformer(["isbn_13"]))
+
+```
+
+and all select and sort will be transformed :
+
+```python
+mySQLHandler.select(SFilter( "$.extend.summary", Operator.REG, r"Martine.*" ))
+
+```
+will be transformed in something like 
+
+`SELECT * FROM books WHERE resume GLOB Martine.*`
+
+</div>
+
+
 
 ---
 layout: section
@@ -1300,6 +1568,42 @@ layout: section
 # Migration
 
 A tool for _migrating datas_.
+
+Uses the script `migrate.py`
+
+---
+zoom: 0.9
+---
+
+### Check the validity
+
+Check the validity of one or more reccorded Item.
+
+```bash
+> python migrate.py
+usage: migrate.py [-h] [--id [_IDS ...]] [--mode {dry_run,execute,force}] -coll COLLECTION
+migrate.py: error: the following arguments are required: -coll/--collection
+```
+
+### Apply some modifications
+
+Edit the `migration.py` file, modify the `migrate` function. then call it.
+
+
+```python
+# ------------------------------------------------------
+# Change Here the migration function
+# ------------------------------------------------------
+def migrate(o: dict) -> dict:
+    """fake migration"""
+    return o
+
+# To do a migration (the migration function must be filled)
+report = my_backoffice.migrate( args.collection, migrate, _ids=_ids, strategy=s)
+log.info(f'Migration report : \r\n{report}')
+
+```
+Then re-run ('dry-run' is the default mode).
 
 ---
 layout: section
