@@ -20,12 +20,13 @@ duration: 35min
 layout: section
 ---
 
-# Backo Tutotechno
+# Tutotechno Backo
 
 __Create your backoffice in few hours__
 
 [https://backo-stricto.github.io/tutotechno](https://backo-stricto.github.io/tutotechno)
 
+[https://backo.org](https://backo.org)
 
 <footer>
 
@@ -40,7 +41,7 @@ __Create your backoffice in few hours__
 <Transform :scale="0.2" origin="bottom center">
   <div style="filter:invert(80%) saturate(1000%)">
 
-![](/images/backo.svg)
+[![https://backo.org](/images/backo.svg)](https://backo.org)
 
 </div>
 </Transform>
@@ -1139,6 +1140,103 @@ def logout():
 
 
 
+---
+layout: section
+---
+
+# Files
+
+__Handling files__
+
+
+---
+zoom: 0.7
+---
+## Files objects (1/2)
+
+Like other [stricto types](https://github.com/backo-stricto/stricto?tab=readme-ov-file#basic-types).
+
+
+| object | Description |
+| -- | -- |
+| <kbd>File()</kbd> | Generic object to manage a file. You need to define a FileConnector to indicate the object File where to store the file |
+| <kbd>BlobFile()</kbd> | File data is integrated literally into the datastructure, so there is no need for a FileConnector. Reserved for small files. |
+
+
+::code-group
+
+```python [BlobFile] {all|4}
+an_author = Item({
+    'name' : String( require=True ),
+    'surname' : String(),
+    'pict' : BlobFile( require=True , mime_types=[ 'image/jpeg', 'image/png' ])
+    'books' : RefsList( coll='books', field="$.author" )
+})
+```
+
+```python [File] {all|4,5|3}
+a_book = Item({
+    'title' : String( require=True ),
+    'thumbnail' : BlobFile( require=True , set=lambda o: o.cover.content.resize((300,300),Image.ANTIALIAS ),
+    'cover' : File( require=True , mime_types=[ 'image/jpeg', 'image/png' ], 
+                work=FileSystemConnector( path="/path/to/store/the/file" ) )
+    'author' : RefsList( coll='authors', field="$.books" )
+})
+```
+::
+
+Extra specific parameters :
+
+<Transform :scale="0.9">
+
+
+| Option | Default | Description |
+| - | - | - |
+| ```mime_types=[ str ]``` | None | The list of allowed content types |
+| ```max_size=8192``` | None | The maximum size of the file |
+| ```work_connector=FileConnector``` | None | File working copy connector (main file location) |
+| ```storage_connector=FileConnector``` | None | Second fileConnector used to store the file permanently after processing. If unset, file unique location is *work_connector* |
+
+</Transform>
+
+---
+zoom: 0.7
+---
+## Files objects (2/2)
+
+routes are both _embedded_ and _multipart_.
+
+1. With files embedded in JSON in string format (for text files) or with base64 encoded (for other).
+    
+    ```bash
+        # creating an author with a pict
+        curl -X POST 'http://localhost/myApp/authors/' -d '{"surname":"John","name":"Rambo", "pict" : "base64:Sm9obiBwaWN0"}'
+    ```
+   
+2. With a multipart route
+    
+    Each file is a part of the HTML multipart message. The JSON structure must be encoded in a ```_json``` multipart part.
+   
+    ```bash
+        # creating an author with a pict
+        curl -X POST -F _json='{"surname":"John","name":"Rambo"}' -F pict=@rambo.png http://localhost/myApp/authors/
+
+        # Modifying the author picture
+        curl -X PUT -F pict=@rambo1.png http://localhost/myApp/authors/id_of_rambo
+
+        # Modifying the author picture and name
+        curl -X PUT  -F _json='{ "name":"Rimbaud" }' -F pict=@rimbaud.png http://localhost/myApp/authors/id_of_rambo
+
+    ```
+
+
+* link to the file are GET \<my-app-name\>/\<collection name\>/\<_id\>/\<path\>
+
+    ```bash
+        # Link to the file
+        curl -X GET http://localhost/myApp/authors/id_of_rambo/pict
+    ```
+
 
 ---
 layout: section
@@ -1604,15 +1702,6 @@ log.info(f'Migration report : \r\n{report}')
 
 ```
 Then re-run ('dry-run' is the default mode).
-
----
-layout: section
----
-
-# Logs
-
-Let's have a look at the _logging system_.
-
 
 
 
