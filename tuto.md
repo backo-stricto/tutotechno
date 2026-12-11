@@ -24,7 +24,7 @@ layout: section
 
 __Create your backoffice in few hours__
 
-[https://backo-stricto.github.io/tutotechno](https://backo-stricto.github.io/tutotechno)
+[https://backo.org/tutotechno](https://backo.org/tutotechno)
 
 [https://backo.org](https://backo.org)
 
